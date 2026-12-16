@@ -58,7 +58,7 @@ and the log receives one warning, with the repeated query in its context:
 ```text
 local.WARNING: Query budget exceeded on GET /posts-with-comments: 9 queries (budget 5), one query repeated 8 times (budget 5)
 {"route":"posts.comments","queries":9,"time_ms":0.41,"max_repetitions":8,
- "duplicates":[{"sql":"select count(*) as aggregate from \"comments\" where \"post_id\" = ?","count":8,"time_ms":0.33}], ...}
+ "duplicates":[{"sql":"select count(*) as \"aggregate\" from \"comments\" where \"post_id\" = ?","count":8,"time_ms":0.33}], ...}
 ```
 
 With `QUERY_BUDGET_ACTION=exception`, the same request throws, so a feature test that covers the route fails:

@@ -43,8 +43,9 @@ final class MiddlewareTest extends TestCase
             $this->assertSame('posts.comments', $log->context['route']);
             $this->assertSame(9, $log->context['queries']);
             $this->assertSame(8, $log->context['duplicates'][0]['count']);
-            $this->assertSame(
-                'select count(*) as aggregate from "comments" where "post_id" = ?',
+            // Laravel 13 quotes the alias, Laravel 12 does not.
+            $this->assertMatchesRegularExpression(
+                '/^select count\(\*\) as "?aggregate"? from "comments" where "post_id" = \?$/',
                 $log->context['duplicates'][0]['sql'],
             );
 
