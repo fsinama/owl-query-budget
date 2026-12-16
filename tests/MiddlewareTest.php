@@ -68,7 +68,7 @@ final class MiddlewareTest extends TestCase
             );
             $this->assertSame(9, $exception->report->queries);
         }
-        $this->assertFalse($this->app->make(QueryRecorder::class)->isRecording());
+        $this->assertFalse(app(QueryRecorder::class)->isRecording());
     }
 
     #[Test]
@@ -130,14 +130,14 @@ final class MiddlewareTest extends TestCase
     public function it_is_off_outside_local_and_testing_unless_forced(): void
     {
         config(['query-budget.action' => 'exception']);
-        $this->app->detectEnvironment(fn (): string => 'production');
+        app()->detectEnvironment(fn (): string => 'production');
 
         $this->get('/posts-with-comments')->assertOk()->assertHeaderMissing('X-Query-Budget-Status');
 
         config(['query-budget.enabled' => true]);
         $this->get('/posts-with-comments')->assertStatus(500);
 
-        $this->app->detectEnvironment(fn (): string => 'testing');
+        app()->detectEnvironment(fn (): string => 'testing');
         config(['query-budget.enabled' => false]);
         $this->get('/posts-with-comments')->assertOk()->assertHeaderMissing('X-Query-Budget-Status');
     }

@@ -31,5 +31,7 @@ jobs:
       - run: composer require "illuminate/contracts:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
       - run: composer update --prefer-dist --no-interaction --no-progress
       - run: vendor/bin/pint --test -v
-      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-      - run: vendor/bin/phpunit
+      - if: ${{ !cancelled() }}
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - if: ${{ !cancelled() }}
+        run: vendor/bin/phpunit

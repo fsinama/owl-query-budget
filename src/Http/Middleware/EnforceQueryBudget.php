@@ -6,6 +6,7 @@ namespace Owl\QueryBudget\Http\Middleware;
 
 use Closure;
 use Illuminate\Contracts\Config\Repository;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Owl\QueryBudget\Budget;
 use Owl\QueryBudget\Exceptions\QueryBudgetExceeded;
@@ -17,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class EnforceQueryBudget
 {
     public function __construct(
+        private Application $app,
         private QueryRecorder $recorder,
         private Repository $config,
         private LoggerInterface $logger,
@@ -68,7 +70,8 @@ final readonly class EnforceQueryBudget
 
     private function measures(Request $request): bool
     {
-        if (! QueryBudgetServiceProvider::enabled($this->config, app()->environment())) {
+        $environment = $this->app->environment();
+        if (! QueryBudgetServiceProvider::enabled($this->config, is_string($environment) ? $environment : '')) {
             return false;
         }
         // A nested use of the middleware (group and route) keeps the outer measurement.
