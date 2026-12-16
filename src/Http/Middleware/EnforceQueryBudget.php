@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Owl\QueryBudget\Budget;
 use Owl\QueryBudget\Exceptions\QueryBudgetExceeded;
 use Owl\QueryBudget\QueryBudgetServiceProvider;
@@ -60,9 +61,10 @@ final readonly class EnforceQueryBudget
             throw new QueryBudgetExceeded($report, $request->method(), '/'.ltrim($request->path(), '/'));
         }
 
+        $route = $request->route();
         $this->logger->warning(
             sprintf('Query budget exceeded on %s /%s: %s', $request->method(), ltrim($request->path(), '/'), $report->summary()),
-            ['route' => $request->route()?->getName(), ...$report->toArray()],
+            ['route' => $route instanceof Route ? $route->getName() : null, ...$report->toArray()],
         );
 
         return $response;
