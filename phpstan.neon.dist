@@ -4,3 +4,5 @@ parameters:
         - src
         - config
         - tests
+    # Laravel 12 and 13 document some return types differently (Request::route()).
+    treatPhpDocTypesAsCertain: false
